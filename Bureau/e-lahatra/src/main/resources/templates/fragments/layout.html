@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titre)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titre} + ' | E-Lahatra'">E-Lahatra</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="header(menu)">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8.5" cy="14.5" r="0.9"/><circle cx="15.5" cy="14.5" r="0.9"/></symbol>
+        <symbol id="i-attente" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+        <symbol id="i-cours" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7M12.5 8.5l3.5 3.5-3.5 3.5"/></symbol>
+        <symbol id="i-termine" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></symbol>
+        <symbol id="i-alerte" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/></symbol>
+    </svg>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <div class="topbar">
+        <div class="topbar-in">
+            <a class="brand" th:href="@{/}" aria-label="E-Lahatra, accueil">
+                <svg class="ico ico-brand" aria-hidden="true" focusable="false"><use href="#i-bus"/></svg>
+                <span>E-Lahatra</span>
+            </a>
+            <div class="topbar-right" th:if="${agentNom}">
+                <span class="user"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>
+                    <span th:text="${agentNom}">Agent</span></span>
+                <form th:action="@{/agent/logout}" method="post">
+                    <button type="submit" class="btn btn-ghost btn-sm">Se déconnecter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <nav class="subnav" aria-label="Navigation principale">
+        <ul>
+            <li th:unless="${agentNom}"><a th:href="@{/}" th:classappend="${menu == 'accueil'} ? 'actif'"
+                   th:attr="aria-current=${menu == 'accueil'} ? 'page' : null">Accueil</a></li>
+            <li th:unless="${agentNom}"><a th:href="@{/lignes}" th:classappend="${menu == 'lignes'} ? 'actif'"
+                   th:attr="aria-current=${menu == 'lignes'} ? 'page' : null">Lignes</a></li>
+            <li th:if="${agentNom}"><a th:href="@{/agent/dashboard}" th:classappend="${menu == 'dashboard'} ? 'actif'"
+                   th:attr="aria-current=${menu == 'dashboard'} ? 'page' : null">Tableau de bord</a></li>
+        </ul>
+    </nav>
+</header>
+
+<span th:fragment="etat(e)" class="badge" th:classappend="'badge-' + ${e.css}">
+    <svg class="ico" aria-hidden="true" focusable="false"><use th:href="'#i-' + ${e.css}"/></svg>
+    <span th:text="${e.libelle}">En attente</span>
+</span>
+
+<span th:fragment="statut(s)" class="badge" th:classappend="${s.confirme} ? 'badge-termine' : 'badge-attente'">
+    <svg class="ico" aria-hidden="true" focusable="false"><use th:href="${s.confirme} ? '#i-termine' : '#i-attente'"/></svg>
+    <span th:text="${s.statut.libelle}">Statut</span>
+</span>
+
+<span th:fragment="ligne(l)" class="ligne-num" th:classappend="'ligne-c' + ${l.couleurCss}"
+      th:attr="aria-label='Ligne ' + ${l.numero}" th:text="${l.numero}">127</span>
+
+<p th:fragment="majStatut" class="maj">
+    <span id="maj-statut" role="status" aria-live="polite">Actualisation automatique toutes les 10 secondes.</span>
+    <button type="button" class="btn-lien" id="maj-btn">Actualiser maintenant</button>
+</p>
+
+<footer class="footer" th:fragment="footer">
+    <div class="container">
+        <p><strong>E-Lahatra</strong> · Arrêts de bus de Tsimbazaza, Antananarivo</p>
+        <p>Service facultatif : les files physiques par numéro de ligne restent ouvertes à tous les usagers.</p>
+    </div>
+</footer>
+</body>
+</html>

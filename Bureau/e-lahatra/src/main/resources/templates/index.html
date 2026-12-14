@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accueil')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('accueil')}"></header>
+<main id="contenu" class="container">
+    <section class="hero">
+        <h1>Embarquez à Tsimbazaza sans bousculade</h1>
+        <p class="lead">Une file par numéro de ligne, des zones marquées au sol et un suivi de l'embarquement
+            mis à jour automatiquement. Aucun smartphone n'est nécessaire pour utiliser les files.</p>
+        <a class="btn btn-primary btn-lg" th:href="@{/lignes}">Consulter les lignes</a>
+    </section>
+
+    <section aria-labelledby="etapes">
+        <h2 id="etapes" class="section-title">Comment ça marche</h2>
+        <ol class="etapes">
+            <li class="card">
+                <span class="etape-num" aria-hidden="true">1</span>
+                <h3>Repérez votre file</h3>
+                <p>Chaque ligne de bus a sa zone d'attente, indiquée par un marquage au sol et un numéro.</p>
+            </li>
+            <li class="card">
+                <span class="etape-num" aria-hidden="true">2</span>
+                <h3>Rejoignez-la</h3>
+                <p>Placez-vous physiquement dans la file de votre ligne. L'application n'est pas obligatoire.</p>
+            </li>
+            <li class="card">
+                <span class="etape-num" aria-hidden="true">3</span>
+                <h3>Suivez l'embarquement</h3>
+                <p>Consultez l'état de la file et signalez votre présence si vous le souhaitez. L'agent la valide sur place.</p>
+            </li>
+        </ol>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

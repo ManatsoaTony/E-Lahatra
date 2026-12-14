@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ligne ' + ${vue.ligne.numero})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('lignes')}"></header>
+<main id="contenu" class="container" th:attr="data-refresh-url=@{|/lignes/${vue.ligne.id}|}">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a th:href="@{/}">Accueil</a></li>
+            <li><a th:href="@{/lignes}">Lignes</a></li>
+            <li aria-current="page">Ligne <span th:text="${vue.ligne.numero}">127</span></li>
+        </ol>
+    </nav>
+    <h1 class="page-title"><span th:replace="~{fragments/layout :: ligne(${vue.ligne})}"></span>
+        Ligne <span th:text="${vue.ligne.numero}">127</span></h1>
+
+    <div th:if="${succes}" class="alert alert-ok" role="status">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-termine"/></svg><span th:text="${succes}"></span></div>
+    <div th:if="${erreur}" class="alert alert-err" role="alert">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-alerte"/></svg><span th:text="${erreur}"></span></div>
+
+    <p th:replace="~{fragments/layout :: majStatut}"></p>
+
+    <section class="card" data-refresh="etat" aria-labelledby="t-etat">
+        <h2 id="t-etat">État de la file</h2>
+        <p><span th:replace="~{fragments/layout :: etat(${vue.etat})}"></span></p>
+        <p th:text="${vue.etat.description}">Description</p>
+        <dl class="infos">
+            <dt>Zone d'attente</dt><dd th:text="${vue.ligne.zoneAttente}">Zone A</dd>
+            <dt th:if="${vue.ligne.description}">Repère</dt><dd th:if="${vue.ligne.description}" th:text="${vue.ligne.description}">Description</dd>
+            <dt th:if="${vue.dateMiseAJour}">Dernier changement</dt>
+            <dd th:if="${vue.dateMiseAJour}" th:text="${#temporals.format(vue.dateMiseAJour, 'dd/MM/yyyy à HH:mm')}">date</dd>
+        </dl>
+        <p class="note">Rejoignez physiquement la file de la zone indiquée. Tous les passagers partagent la même file.</p>
+    </section>
+
+    <section class="card" data-refresh="signalement" aria-labelledby="t-sig">
+        <!-- Signalement existant de cet appareil -->
+        <div th:if="${monSignalement != null}">
+            <h2 id="t-sig">Votre signalement</h2>
+            <dl class="infos">
+                <dt>Identifiant</dt><dd th:text="${monSignalement.identifiantTemporaire}">Hery</dd>
+                <dt>Code de présence</dt><dd><span class="code" th:text="${monSignalement.code}">0000</span></dd>
+                <dt>Statut</dt><dd><span th:replace="~{fragments/layout :: statut(${monSignalement})}"></span></dd>
+                <dt th:if="${monSignalement.besoinAssistance}">Assistance</dt>
+                <dd th:if="${monSignalement.besoinAssistance}">Assistance prioritaire demandée</dd>
+            </dl>
+            <p class="muted">Présentez ce code à l'agent. Il confirme votre présence après vérification dans la file.
+                Ce n'est pas une réservation.</p>
+            <form th:action="@{|/lignes/${vue.ligne.id}/annuler|}" method="post">
+                <button type="submit" class="btn btn-secondary">Annuler mon signalement</button>
+            </form>
+        </div>
+
+        <!-- Embarquement terminé -->
+        <div th:if="${monSignalement == null and vue.termine}">
+            <h2 id="t-sig">Signaler ma présence</h2>
+            <p class="note">L'embarquement de cette ligne est terminé : le signalement est fermé jusqu'à la prochaine rotation.</p>
+        </div>
+
+        <!-- Formulaire -->
+        <div th:if="${monSignalement == null and !vue.termine}">
+            <h2 id="t-sig">Signaler ma présence <span class="facultatif">(facultatif)</span></h2>
+            <p class="muted">Le signalement n'est pas une réservation. Il doit être confirmé par un agent,
+                après vérification de votre présence dans la file.</p>
+            <form th:action="@{|/lignes/${vue.ligne.id}/signaler|}" th:object="${form}" method="post" novalidate>
+                <label for="identifiant">Prénom ou identifiant</label>
+                <input id="identifiant" type="text" th:field="*{identifiant}" maxlength="50" required
+                       autocomplete="given-name" aria-describedby="aide-id"
+                       th:classappend="${#fields.hasErrors('identifiant')} ? 'invalide'"
+                       th:attr="aria-invalid=${#fields.hasErrors('identifiant')} ? 'true' : null">
+                <p id="aide-id" class="aide">Il sera visible par l'agent. Un même nom ne peut être utilisé qu'une fois par file.</p>
+                <p class="field-error" th:if="${#fields.hasErrors('identifiant')}" th:errors="*{identifiant}">Erreur</p>
+
+                <label class="check">
+                    <input type="checkbox" th:field="*{besoinAssistance}">
+                    <span>J'ai besoin d'une assistance prioritaire (personne âgée, difficulté physique, femme enceinte).</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary">Signaler ma présence</button>
+            </form>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

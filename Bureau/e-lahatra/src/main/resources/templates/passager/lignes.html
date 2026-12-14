@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lignes')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('lignes')}"></header>
+<main id="contenu" class="container" th:attr="data-refresh-url=@{/lignes}">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol><li><a th:href="@{/}">Accueil</a></li><li aria-current="page">Lignes</li></ol>
+    </nav>
+    <h1 class="page-title">Lignes</h1>
+    <p class="muted">Choisissez votre ligne pour voir sa zone d'attente et l'état de la file.</p>
+
+    <p th:replace="~{fragments/layout :: majStatut}"></p>
+
+    <section data-refresh="liste" aria-label="Liste des lignes">
+        <div class="table-wrap">
+            <table class="responsive">
+                <thead>
+                <tr>
+                    <th scope="col">Ligne</th>
+                    <th scope="col">Zone d'attente</th>
+                    <th scope="col">État de la file</th>
+                    <th scope="col">Mise à jour</th>
+                    <th scope="col"><span class="sr-only">Action</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${lignes}">
+                    <td data-label="Ligne"><span th:replace="~{fragments/layout :: ligne(${v.ligne})}"></span></td>
+                    <td data-label="Zone d'attente" th:text="${v.ligne.zoneAttente}">Zone A</td>
+                    <td data-label="État de la file"><span th:replace="~{fragments/layout :: etat(${v.etat})}"></span></td>
+                    <td data-label="Mise à jour" th:text="${v.dateMiseAJour != null} ? ${#temporals.format(v.dateMiseAJour, 'dd/MM HH:mm')} : '-'">08/12 08:00</td>
+                    <td class="cell-action"><a class="btn btn-primary btn-sm" th:href="@{|/lignes/${v.ligne.id}|}">Consulter</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(lignes)}" class="muted">Aucune ligne disponible.</p>
+    </section>
+
+    <section class="legende" aria-labelledby="legende">
+        <h2 id="legende">Légende</h2>
+        <ul>
+            <li th:each="e : ${etats}">
+                <span th:replace="~{fragments/layout :: etat(${e})}"></span>
+                <span th:text="${e.description}">Description</span>
+            </li>
+        </ul>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

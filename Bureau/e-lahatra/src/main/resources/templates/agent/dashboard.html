@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tableau de bord')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('dashboard')}"></header>
+<main id="contenu" class="container" th:attr="data-refresh-url=@{/agent/dashboard}">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol><li>Espace agent</li><li aria-current="page">Tableau de bord</li></ol>
+    </nav>
+    <h1 class="page-title">Gestion des lignes</h1>
+
+    <p th:replace="~{fragments/layout :: majStatut}"></p>
+
+    <section data-refresh="tableau" aria-label="Synthèse et liste des lignes">
+        <div class="stats">
+            <div class="stat"><span class="stat-val" th:text="${totalAValider}">0</span><span class="stat-lib">Présences à valider</span></div>
+            <div class="stat"><span class="stat-val" th:text="${totalAssistance}">0</span><span class="stat-lib">Assistances demandées</span></div>
+            <div class="stat"><span class="stat-val" th:text="${filesEnCours}">0</span><span class="stat-lib">Embarquements en cours</span></div>
+        </div>
+
+        <div class="table-wrap">
+            <table class="responsive">
+                <thead>
+                <tr>
+                    <th scope="col">Ligne</th>
+                    <th scope="col">Zone d'attente</th>
+                    <th scope="col">État de la file</th>
+                    <th scope="col" class="num">À valider</th>
+                    <th scope="col" class="num">Assistances</th>
+                    <th scope="col"><span class="sr-only">Action</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="v : ${lignes}">
+                    <td data-label="Ligne"><span th:replace="~{fragments/layout :: ligne(${v.ligne})}"></span></td>
+                    <td data-label="Zone d'attente" th:text="${v.ligne.zoneAttente}">Zone A</td>
+                    <td data-label="État de la file"><span th:replace="~{fragments/layout :: etat(${v.etat})}"></span></td>
+                    <td data-label="À valider" class="num" th:text="${v.nbAValider}">0</td>
+                    <td data-label="Assistances" class="num" th:text="${v.nbAssistance}">0</td>
+                    <td class="cell-action"><a class="btn btn-primary btn-sm" th:href="@{|/agent/lignes/${v.ligne.id}|}">Gérer la file</a></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

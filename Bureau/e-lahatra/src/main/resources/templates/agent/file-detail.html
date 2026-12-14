@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gestion ligne ' + ${vue.ligne.numero})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('dashboard')}"></header>
+<main id="contenu" class="container" th:attr="data-refresh-url=@{|/agent/lignes/${vue.ligne.id}|}">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+        <ol>
+            <li><a th:href="@{/agent/dashboard}">Tableau de bord</a></li>
+            <li aria-current="page">Ligne <span th:text="${vue.ligne.numero}">127</span></li>
+        </ol>
+    </nav>
+    <h1 class="page-title"><span th:replace="~{fragments/layout :: ligne(${vue.ligne})}"></span>
+        Ligne <span th:text="${vue.ligne.numero}">127</span></h1>
+    <p class="muted" th:text="${vue.ligne.zoneAttente}">Zone A</p>
+
+    <div th:if="${succes}" class="alert alert-ok" role="status">
+        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-termine"/></svg><span th:text="${succes}"></span></div>
+
+    <p th:replace="~{fragments/layout :: majStatut}"></p>
+
+    <section class="card" data-refresh="etat" aria-labelledby="t-etat">
+        <h2 id="t-etat">État de la file</h2>
+        <p>État actuel : <span th:replace="~{fragments/layout :: etat(${vue.etat})}"></span></p>
+        <form class="inline-actions" th:action="@{|/agent/lignes/${vue.ligne.id}/etat|}" method="post">
+            <button type="submit" name="etat" th:each="e : ${etats}"
+                    th:value="${e.name()}" th:text="${e.libelle}"
+                    th:disabled="${vue.etat == e}" class="btn btn-secondary"
+                    th:attr="data-confirm=${e.name() == 'EMBARQUEMENT_TERMINE'} ? 'Confirmer la clôture de l’embarquement ? Les passagers ne pourront plus signaler leur présence sur cette ligne.' : null">Changer</button>
+        </form>
+    </section>
+
+    <section class="card" data-refresh="signalements" aria-labelledby="t-sig">
+        <div class="card-head">
+            <h2 id="t-sig">Signalements de présence</h2>
+            <form th:if="${!#lists.isEmpty(signalements)}" th:action="@{|/agent/lignes/${vue.ligne.id}/signalements/vider|}" method="post">
+                <button type="submit" class="btn btn-secondary btn-sm"
+                        data-confirm="Vider toute la liste des signalements de cette ligne ?">Vider la liste</button>
+            </form>
+        </div>
+        <p class="muted">Demandez son code au passager et confirmez uniquement s'il correspond à celui de la liste
+            et si la personne est bien présente dans la file.</p>
+
+        <div class="table-wrap" th:unless="${#lists.isEmpty(signalements)}">
+            <table class="responsive">
+                <thead>
+                <tr>
+                    <th scope="col">Passager</th>
+                    <th scope="col">Code</th>
+                    <th scope="col">Heure</th>
+                    <th scope="col">Assistance</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="s : ${signalements}" th:classappend="${s.besoinAssistance} ? 'row-assist'">
+                    <td data-label="Passager" th:text="${s.identifiantTemporaire}">Hery</td>
+                    <td data-label="Code"><span class="code code-sm" th:text="${s.code}">0000</span></td>
+                    <td data-label="Heure" th:text="${#temporals.format(s.dateSignalement, 'HH:mm')}">08:00</td>
+                    <td data-label="Assistance" th:text="${s.besoinAssistance} ? 'Prioritaire' : '-'">-</td>
+                    <td data-label="Statut"><span th:replace="~{fragments/layout :: statut(${s})}"></span></td>
+                    <td class="cell-action">
+                        <div class="inline-actions">
+                            <form th:unless="${s.confirme}" th:action="@{|/agent/signalements/${s.id}/confirmer|}" method="post">
+                                <button type="submit" class="btn btn-primary btn-sm">Confirmer</button>
+                            </form>
+                            <form th:action="@{|/agent/signalements/${s.id}/retirer|}" method="post">
+                                <button type="submit" class="btn btn-secondary btn-sm"
+                                        th:attr="data-confirm='Retirer ' + ${s.identifiantTemporaire} + ' de la liste ?'">Retirer</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <p th:if="${#lists.isEmpty(signalements)}" class="muted">Aucun signalement pour cette ligne.</p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
